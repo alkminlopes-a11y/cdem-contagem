@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CDEM - Comprovante de Entrega de Mercadoria - CD Contagem</title>
+<style>
+:root { --bg:#f5f7fa; --surface:#fff; --text:#1d2733; --muted:#5b6b7c; --accent:#1f4e78; --border:#d6dde6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#121820; --surface:#1b2430; --text:#e6edf3; --muted:#9aa8b6; --accent:#6aa6d8; --border:#2c3846; } }
+:root[data-theme="dark"] { --bg:#121820; --surface:#1b2430; --text:#e6edf3; --muted:#9aa8b6; --accent:#6aa6d8; --border:#2c3846; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+header { padding:18px 22px 0; } h1 { font-size:19px; margin:0 0 4px; } .sub { color:var(--muted); font-size:13px; margin-bottom:12px; }
+nav { display:flex; gap:6px; border-bottom:1px solid var(--border); padding:0 22px; }
+nav button { background:none; border:none; padding:10px 14px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; font:inherit; }
+nav button.active { color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+main { padding:18px 22px; } .tab { display:none; } .tab.active { display:block; }
+.sheet { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:14px; }
+label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+input,select,textarea { font:inherit; padding:6px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg); color:var(--text); width:100%; }
+h2 { font-size:14px; color:var(--accent); margin:18px 0 8px; border-bottom:1px solid var(--border); padding-bottom:4px; }
+table { border-collapse:collapse; width:100%; font-size:13px; margin-bottom:8px; }
+th,td { border:1px solid var(--border); padding:4px 6px; text-align:left; white-space:nowrap; }
+th { background:var(--bg); color:var(--muted); font-weight:600; }
+td input { border:none; background:transparent; padding:4px; }
+input.tot { font-weight:600; }
+.sig { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:10px; }
+.sig div { padding-top:36px; font-size:12px; color:var(--muted); text-align:center; }
+.sig div::before { content:''; display:block; border-top:1px solid var(--text); margin-bottom:6px; }
+.checks label { flex-direction:row; align-items:center; color:var(--text); }
+.checks input { width:auto; }
+button.print { background:var(--accent); color:#fff; border:none; border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; margin-bottom:12px; }
+.dp { position:relative; display:flex; gap:4px; }
+.dp input { flex:1; }
+.cal-btn { border:1px solid var(--border); background:var(--surface); border-radius:6px; padding:0 8px; cursor:pointer; font-size:16px; }
+.cal { position:absolute; top:calc(100% + 4px); left:0; z-index:20; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px; width:260px; box-shadow:0 6px 18px rgba(0,0,0,.18); }
+.cal[hidden] { display:none; }
+.cal-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; font-size:13px; font-weight:600; color:var(--text); }
+.cal-head button { background:none; border:1px solid var(--border); border-radius:6px; color:var(--text); cursor:pointer; padding:2px 8px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; }
+.cal-grid .wd { font-size:11px; color:var(--muted); padding:3px 0; }
+.cal-grid button { background:none; border:none; color:var(--text); padding:6px 0; border-radius:6px; cursor:pointer; font-size:13px; }
+.cal-grid button:hover { background:var(--bg); }
+.cal-grid button.out { color:var(--muted); opacity:.5; }
+.cal-grid button.hoje { outline:1px solid var(--accent); }
+.cal-grid button.sel { background:var(--accent); color:#fff; }
+@media print { .cal { display:none !important; } .cal-btn { display:none; } }
+td input.t { width:320px; }
+td input.q { width:110px; }
+.grid label.wide { grid-column:1/-1; }
+textarea.auto { min-height:42px; resize:none; overflow:hidden; width:100%; line-height:1.25; }
+.env-table th { white-space:normal; min-width:90px; vertical-align:middle; }
+td input.t8 { width:9ch; }
+.placa-ctl { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:-4px 0 12px; font-size:13px; color:var(--muted); }
+.placa-ctl input { width:160px; }
+.logo-row { display:flex; align-items:center; gap:12px; }
+.logo { height:88px; width:auto; }
+.rotas-table td,.rotas-table th { font-size:12px; }
+@page { size: A4 landscape; margin: 5mm; }
+@media print {
+  nav,button.print,#rotas { display:none !important; }
+  html,body { background:#fff; color:#000; height:auto; }
+  main { padding:0; } header { padding:0 0 4px; }
+  #cdem.tab { display:block !important; }
+  .sheet { border:none; padding:0; overflow:visible; zoom:0.54; }
+  h1 { font-size:14px; } .sub { font-size:10px; margin-bottom:4px; }
+  h2 { margin:8px 0 4px; font-size:11px; }
+  .grid { margin-bottom:6px; gap:6px; } label { font-size:10px; }
+  input,textarea { padding:2px 4px; } th,td { padding:2px 4px; }
+  .sig { margin-top:6px; } .sig div { padding-top:22px; }
+  table,.sig,.grid { break-inside:avoid; }
+}
+</style></head>
+<body>
+<header>
+<div class="logo-row"><img class="logo" alt="daki" src="data:image/png;base64,LOGO_BASE64_AQUI"><h1>CDEM - COMPROVANTE DE ENTREGA DE MERCADORIA · CD CONTAGEM (BHZ902)</h1>
+</div>
+</header>
+<nav>
+<button class="active" data-tab="cdem">CDEM</button>
+</nav>
+<main>
+<section id="cdem" class="tab active">
+<button class="print" onclick="window.print()">Imprimir / salvar PDF</button>
+<div class="sheet">
+<div class="grid">
+<label>Data de expedição<div class="dp"><input id="data" readonly placeholder="dd/mm/aaaa" style="cursor:pointer"><button type="button" class="cal-btn" id="calBtn" aria-label="Abrir calendário">📅</button><div class="cal" id="cal" hidden></div></div></label>
+<label>Loja (código)<select id="lojaCod"><option value="BHZ001" data-nome="Savassi (43.977.505/0002-02)">BHZ001</option><option value="BHZ002" data-nome="Prado (43.977.505/0003-85)">BHZ002</option><option value="BHZ003" data-nome="Floresta (43.977.505/0004-66)">BHZ003</option><option value="BHZ005" data-nome="Nova Suíça (43.977.505/0007-09)">BHZ005</option><option value="BHZ008" data-nome="Pampulha (43.977.505/0009-70)">BHZ008</option><option value="BHZ009" data-nome="Estoril (43.977.505/0010-04)">BHZ009</option><option value="BHZ013" data-nome="Caiçaras 2 (43.977.505/0011-95)" selected>BHZ013</option></select></label>
+<label>Loja<select id="lojaNome"><option value="Savassi (43.977.505/0002-02)" data-cod="BHZ001">Savassi (43.977.505/0002-02)</option><option value="Prado (43.977.505/0003-85)" data-cod="BHZ002">Prado (43.977.505/0003-85)</option><option value="Floresta (43.977.505/0004-66)" data-cod="BHZ003">Floresta (43.977.505/0004-66)</option><option value="Nova Suíça (43.977.505/0007-09)" data-cod="BHZ005">Nova Suíça (43.977.505/0007-09)</option><option value="Pampulha (43.977.505/0009-70)" data-cod="BHZ008">Pampulha (43.977.505/0009-70)</option><option value="Estoril (43.977.505/0010-04)" data-cod="BHZ009">Estoril (43.977.505/0010-04)</option><option value="Caiçaras 2 (43.977.505/0011-95)" data-cod="BHZ013" selected>Caiçaras 2 (43.977.505/0011-95)</option></select></label>
+<label>Placa<select id="placa"></select></label>
+<label>Rota<select id="rota"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
+<label>N. CDEM<input value="1"></label>
+</div>
+<div class="placa-ctl"><span>Gerenciar placas:</span><input id="novaPlaca" placeholder="Nova placa"><button type="button" class="ghost" id="addPlaca">Adicionar placa</button><button type="button" class="ghost" id="delPlaca">Excluir placa selecionada</button></div>
+<div class="grid checks">
+<label><input type="checkbox"> SECO</label>
+<label><input type="checkbox"> CONGELADO</label>
+<label><input type="checkbox"> REFRIGERADO</label>
+</div>
+
+<h2>ENVIADAS DO CD</h2>
+<table class="env-table"><thead><tr><th>TO</th><th>CAIXA VAZADA</th><th>GRADE PÃES</th><th>CAIXA BENASSI</th><th>PALETE</th><th>CHAPATEX</th><th>QUANTIDADE CAIXA AZUL</th><th>VOLUME TOTAL</th><th>LACRE PORTA LATERAL</th><th>LACRE PORTA TRASEIRA</th></tr></thead>
+<tbody class="env"><tr><td><input class="t8" maxlength="8" placeholder="TO"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="azul"></td><td><input class="tot" readonly></td><td><input class="lac"></td><td><input class="lac"></td></tr><tr><td><input class="t8" maxlength="8" placeholder="TO"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="azul"></td><td><input class="tot" readonly></td><td><input class="lac"></td><td><input class="lac"></td></tr></tbody></table><div class="sig"><div>Conferente expedição</div><div>Líder do turno</div><div>Motorista</div><div>Ajudante</div></div>
+
+<h2>RECEBIDAS NA LOJA</h2>
+<table class="env-table"><thead><tr><th>TO</th><th>CAIXA VAZADA</th><th>GRADE PÃES</th><th>CAIXA BENASSI</th><th>PALETE</th><th>CHAPATEX</th><th>VOLUME RECEBIDO</th></tr></thead>
+<tbody class="rec"><tr><td><input class="t8" maxlength="8" placeholder="TO"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input class="tot" readonly></td></tr><tr><td><input class="t8" maxlength="8" placeholder="TO"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input type="number" min="0" class="q"></td><td><input class="tot" readonly></td></tr></tbody></table><div class="sig"><div>Carga conferida por</div><div>Nome do responsável pela contagem da loja / carimbo</div><div>Motorista</div><div>Ajudante</div></div>
+
+<h2>DEVOLVIDOS PELA LOJA</h2>
+<table><thead><tr><th>CAIXA VAZADA</th><th>CAIXA BENASSI</th><th>GRADE PÃES</th><th>PALETE</th><th>CHAPATEX</th><th>QUANTIDADE CAIXA AZUL</th></tr></thead>
+<tbody><tr><td><input type="number" min="0"></td><td><input type="number" min="0"></td><td><input type="number" min="0"></td><td><input type="number" min="0"></td><td><input type="number" min="0"></td><td><input type="number" min="0"></td></tr></tbody></table>
+
+<div class="grid">
+<label class="wide">Observação expedição<textarea class="auto" rows="2"></textarea></label>
+<label class="wide">Observação loja<textarea class="auto" rows="2"></textarea></label>
+</div>
+
+</div>
+</section>
+
+</main>
+<script>
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const DIAS = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const dataInput = document.getElementById("data"), calBox = document.getElementById("cal");
+const hoje = new Date();
+let visMes = hoje.getMonth(), visAno = hoje.getFullYear(), selecionada = null;
+function fmtData(d) { return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0") + "/" + d.getFullYear(); }
+function renderCal() {
+  const primeiro = new Date(visAno, visMes, 1), diasNoMes = new Date(visAno, visMes+1, 0).getDate();
+  let html = `<div class="cal-head"><button type="button" data-nav="-1">‹</button><span>${MESES[visMes]} ${visAno}</span><button type="button" data-nav="1">›</button></div><div class="cal-grid">`;
+  DIAS.forEach(d => html += `<div class="wd">${d}</div>`);
+  for (let i = 0; i < primeiro.getDay(); i++) html += `<span></span>`;
+  for (let d = 1; d <= diasNoMes; d++) {
+    const data = new Date(visAno, visMes, d);
+    const cls = [
+      selecionada && data.toDateString() === selecionada.toDateString() ? "sel" : "",
+      data.toDateString() === hoje.toDateString() ? "hoje" : ""
+    ].join(" ");
+    html += `<button type="button" class="${cls}" data-dia="${d}">${d}</button>`;
+  }
+  html += `</div>`;
+  calBox.innerHTML = html;
+}
+calBox.addEventListener("click", e => {
+  const nav = e.target.dataset.nav, dia = e.target.dataset.dia;
+  if (nav) { visMes += parseInt(nav,10); if (visMes < 0) { visMes = 11; visAno--; } if (visMes > 11) { visMes = 0; visAno++; } renderCal(); return; }
+  if (dia) { selecionada = new Date(visAno, visMes, parseInt(dia,10)); dataInput.value = fmtData(selecionada); calBox.hidden = true; renderCal(); }
+});
+function alternaCal() { calBox.hidden = !calBox.hidden; if (!calBox.hidden) { renderCal(); } }
+document.getElementById("calBtn").addEventListener("click", alternaCal);
+dataInput.addEventListener("click", alternaCal);
+document.addEventListener("click", e => { if (!e.target.closest(".dp")) calBox.hidden = true; });
+document.querySelectorAll("textarea.auto").forEach(t => {
+  const ajusta = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+  t.addEventListener("input", ajusta); ajusta();
+});
+const placasLista = ["APB4908","AZS1F61","BUL1E19","CGS1689","CVN8I46","CVP3I12","CVP9D97","DGY3A33","DRD3B09","DTE5I34","DVM7E16","EFO3J01","EFV1723","EIR6J02","EKH9H98","ELW5D99","EOE8H09","EWX1087","FCF3I95","FFN8A78","FGK0I27","FIL8298","FMM1I21","FON8I48","FSX4855","FTN1B92","FTZ9H49","FWA7A30","FZK4J56","GBM2B87","GDD8E88","JFP4709","LQM3282","LRP5E26","LSJ1707","MNA5J97","MWC0849","PUA6J57","PUA7A72","CRY7007","DTE9058","DVS2I79","EDQ4I34","EDZ2D64","EFW6915","EJZ3471","EMW4C35","EOC9B11","EXT5I81","EYW1129","FES3I83","FGX2E83","FJX9J75","FMU5I82","FOP6862","GEG8B91","HDK5I48","NMH3H13","PVU7123","EVK1D97","ADS7C14","ALE5868","AOC8D76","APX5E30","AUG1C75","BHN1256","BKO3I76","BRY6552","CFY8804","CLI7983","COZ0E58","CUB4E14","CYN6D05","CZB0I36","DBC8D18","DGE7162","DPB2C34","DSC4I69","DTE9I69","DZG2I72","ECM8C14","EDD1D05","EFV9A07","EGJ7H80","EGJ8E58","EGK3741","EIH6297","EJH2B49","EJX1902","EKH9G13","EKL6H51","EKM5J23","ELB2185","EPU5191","EPU7990","ESU8448","EVQ1C44","EWJ0920","EXO0863","EYB9712","EYN1573","EZJ3230","FAW6E24","FBX6793","FDC8413","FDI4817","FEV4D81","FGM9791","FHP2E52","FOY5J61","FPS8H61","FPU1B23","FQP4C07","FTU3D82","FTZ9749","FUF0F61","FVI5F51","GAZ3E06","GEL2640","GGA9I88","GGK6906","GKB9321","GNF6E05","HBZ8108","HDI9H75","JHH0D33","KMH7202","KOL5894","KQA2B46","KRI7639","KYM2708","LMG1I12","LNH0B96","LQM2E87","LQM9J25","LSP4C41","LTP4C94","MHK8865","MJX9494","MVD3E09","NRP3A51","NSR4444","OFT9D63","OGZ7C83","OSO1I54","OXE7E15","OXS2I66","PBL9G60","PWJ6H98","PZA1F96","RKB4H12","CJU4A63","ETN4H71"];
+const selPlaca = document.getElementById("placa"), novaPlacaInput = document.getElementById("novaPlaca");
+function renderPlacas(sel) { selPlaca.innerHTML = placasLista.map(p => `<option value="${p}"${p===sel?" selected":""}>${p}</option>`).join(""); }
+renderPlacas("GKO03h57");
+document.getElementById("addPlaca").addEventListener("click", () => {
+  const v = novaPlacaInput.value.trim().toUpperCase();
+  if (v && !placasLista.includes(v)) { placasLista.push(v); renderPlacas(v); }
+  novaPlacaInput.value = "";
+});
+document.getElementById("delPlaca").addEventListener("click", () => {
+  const v = selPlaca.value; const i = placasLista.indexOf(v);
+  if (i >= 0) { placasLista.splice(i, 1); renderPlacas(placasLista[0] || ""); }
+});
+const selCod = document.getElementById("lojaCod"), selNome = document.getElementById("lojaNome");
+selCod.addEventListener("change", () => { const o = selCod.options[selCod.selectedIndex]; selNome.value = o.dataset.nome; });
+selNome.addEventListener("change", () => { const o = selNome.options[selNome.selectedIndex]; selCod.value = o.dataset.cod; });
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); document.getElementById(b.dataset.tab).classList.add("active");
+}));
+document.querySelectorAll("tbody.env tr").forEach(tr => {
+  const qs = tr.querySelectorAll("input.q"), tot = tr.querySelector("input.tot");
+  const f = () => { tot.value = Array.from(qs).reduce((s, i) => s + (parseFloat(i.value) || 0), 0); };
+  qs.forEach(i => i.addEventListener("input", f));
+});
+document.querySelectorAll("tbody.rec tr").forEach(tr => {
+  const qs = tr.querySelectorAll("input.q"), tot = tr.querySelector("input.tot");
+  const f = () => { tot.value = Array.from(qs).reduce((s, i) => s + (parseFloat(i.value) || 0), 0); };
+  qs.forEach(i => i.addEventListener("input", f));
+});
+</script>
+</body></html>
